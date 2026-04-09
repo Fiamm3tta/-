@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>끼어들기 채팅 게임</title>
+  <style>
+    :root {
+      --bg: #b2c7d9;
+      --panel: #f7f7f8;
+      --line: rgba(0, 0, 0, 0.08);
+      --text: #111827;
+      --muted: #6b7280;
+      --mine: #fee500;
+      --theirs: #ffffff;
+      --danger: #ef4444;
+      --success: #16a34a;
+      --card: rgba(255, 255, 255, 0.9);
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.12);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #d8e3ec 0%, #b9cddd 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(980px, 100%);
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 360px minmax(0, 1fr);
+    }
+
+    .panel,
+    .phone {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: var(--shadow);
+      border-radius: 26px;
+      backdrop-filter: blur(10px);
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .title {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .desc {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      background: white;
+      padding: 12px 14px;
+      font: inherit;
+      color: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease, filter 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.98);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .primary {
+      background: #111827;
+      color: white;
+      flex: 1;
+    }
+
+    .secondary {
+      background: #eef2f7;
+      color: #111827;
+    }
+
+    .ghost {
+      background: rgba(255,255,255,0.5);
+      color: #111827;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .phone {
+      overflow: hidden;
+      min-height: 760px;
+      display: flex;
+      flex-direction: column;
+      background: #abc1d1;
+    }
+
+    .topbar {
+      padding: 16px 18px;
+      background: rgba(255,255,255,0.18);
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #374151, #111827);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex: none;
+    }
+
+    .name-wrap {
+      min-width: 0;
+    }
+
+    .name {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .sub {
+      color: rgba(17, 24, 39, 0.7);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .status-box {
+      background: rgba(255,255,255,0.75);
+      border-radius: 14px;
+      padding: 10px 12px;
+      min-width: 220px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.1);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
+      transform-origin: left center;
+      transition: transform 0.05s linear;
+    }
+
+    .mission {
+      margin: 14px 16px 0;
+      background: rgba(255,255,255,0.85);
+      border-radius: 16px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255,255,255,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .mission small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .mission strong {
+      font-size: 15px;
+    }
+
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .day-label {
+      align-self: center;
+      font-size: 12px;
+      color: rgba(17, 24, 39, 0.65);
+      background: rgba(255,255,255,0.55);
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin: 2px 0 10px;
+    }
+
+    .message-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 90%;
+    }
+
+    .message-row.theirs {
+      align-self: flex-start;
+    }
+
+    .message-row.mine {
+      align-self: flex-end;
+      justify-content: flex-end;
+    }
+
+    .message-row.system {
+      align-self: center;
+      max-width: 100%;
+      justify-content: center;
+    }
+
+    .bubble {
+      padding: 12px 14px;
+      border-radius: 16px;
+      line-height: 1.45;
+      font-size: 15px;
+      word-break: break-word;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.06);
+      max-width: 100%;
+      white-space: pre-wrap;
+    }
+
+    .theirs .bubble {
+      background: var(--theirs);
+      border-top-left-radius: 6px;
+    }
+
+    .mine .bubble {
+      background: var(--mine);
+      border-top-right-radius: 6px;
+    }
+
+    .system .bubble {
+      background: rgba(17, 24, 39, 0.14);
+      color: rgba(17, 24, 39, 0.82);
+      border-radius: 999px;
+      box-shadow: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+    }
+
+    .system .meta {
+      display: none;
+    }
+
+    .meta {
+      font-size: 11px;
+      color: rgba(17, 24, 39, 0.6);
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+
+    .typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 48px;
+    }
+
+    .typing span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9ca3af;
+      animation: blink 0.9s infinite ease-in-out;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes blink {
+      0%, 80%, 100% { transform: scale(0.8); opacity: 0.35; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .bottom {
+      padding: 12px 14px 14px;
+      background: rgba(245, 247, 250, 0.82);
+      border-top: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .feedback {
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 2px 8px;
+    }
+
+    .feedback.error {
+      color: var(--danger);
+    }
+
+    .feedback.success {
+      color: var(--success);
+    }
+
+    .composer {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .composer input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      padding: 13px 16px;
+      font: inherit;
+      outline: none;
+      background: white;
+    }
+
+    .composer input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+    }
+
+    .send-btn {
+      background: #111827;
+      color: white;
+      border-radius: 999px;
+      padding: 13px 18px;
+      min-width: 78px;
+    }
+
+    .end-buttons {
+      display: none;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .end-buttons.show {
+      display: flex;
+    }
+
+    .shake {
+      animation: shake 0.28s linear;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    .small-note {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(17,24,39,0.12);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.07);
+      margin-right: 6px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 920px) {
+      body {
+        padding: 14px;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .phone {
+        min-height: 680px;
+      }
+
+      .status-box {
+        min-width: 170px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="panel">
+      <h1 class="title">끼어들기 채팅 게임</h1>
+      <p class="desc">
+        상대방의 채팅이 두 번으로 나뉘어 올 때, 그 사이에 정확한 메시지를 먼저 보내는 타이밍 게임입니다.
+        아래 문장과 제한 시간을 정한 뒤 시작할 수 있습니다.
+      </p>
+
+      <div class="field">
+        <label for="message1">상대방 첫 번째 메시지</label>
+        <textarea id="message1" placeholder="예: 야 나 사실">야 나 사실</textarea>
+      </div>
+
+      <div class="field">
+        <label for="message2">상대방 두 번째 메시지</label>
+        <textarea id="message2" placeholder="예: 오늘 퇴사했다">오늘 퇴사했다</textarea>
+      </div>
+
+      <div class="field">
+        <label for="targetMessage">내가 끼어들 때 보낼 메시지</label>
+        <input id="targetMessage" type="text" value="왜?" placeholder="예: 왜?" />
+      </div>
+
+      <div class="field">
+        <label for="timeLimit">끼어들 수 있는 시간 (초)</label>
+        <input id="timeLimit" type="number" min="0.5" max="10" step="0.1" value="2.5" />
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="startBtn">게임 시작</button>
+        <button class="secondary" id="fillSampleBtn" type="button">샘플 문장 넣기</button>
+      </div>
+    </section>
+
+    <section class="phone">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="avatar">친구</div>
+          <div class="name-wrap">
+            <div class="name">상대방</div>
+            <div class="sub" id="phaseLabel">설정 후 시작하세요</div>
+          </div>
+        </div>
+
+        <div class="status-box">
+          <div class="status-row">
+            <span id="statusText">대기 중</span>
+            <span id="timerText">0.0초</span>
+          </div>
+          <div class="bar">
+            <div class="bar-fill" id="timerFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mission">
+        <div>
+          <small>목표 메시지</small>
+          <strong id="missionText">왜?</strong>
+        </div>
+        <div>
+          <small>현재 상태</small>
+          <strong id="resultText">시작 전</strong>
+        </div>
+      </div>
+
+      <div class="chat" id="chat">
+        <div class="day-label">오늘</div>
+      </div>
+
+      <div class="bottom">
+        <div class="composer">
+          <input id="answerInput" type="text" placeholder="메시지를 입력하세요" disabled />
+          <button class="send-btn" id="sendBtn" disabled>전송</button>
+        </div>
+        <div class="end-buttons" id="endButtons">
+          <button class="secondary" id="retryBtn">재도전</button>
+          <button class="ghost" id="backBtn">처음으로</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const message1El = document.getElementById('message1');
+    const message2El = document.getElementById('message2');
+    const targetMessageEl = document.getElementById('targetMessage');
+    const timeLimitEl = document.getElementById('timeLimit');
+
+    const startBtn = document.getElementById('startBtn');
+    const fillSampleBtn = document.getElementById('fillSampleBtn');
+    const sendBtn = document.getElementById('sendBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const backBtn = document.getElementById('backBtn');
+
+    const chatEl = document.getElementById('chat');
+    const answerInput = document.getElementById('answerInput');
+    const phaseLabel = document.getElementById('phaseLabel');
+    const statusText = document.getElementById('statusText');
+    const timerText = document.getElementById('timerText');
+    const timerFill = document.getElementById('timerFill');
+    const missionText = document.getElementById('missionText');
+    const resultText = document.getElementById('resultText');
+    const endButtons = document.getElementById('endButtons');
+
+    const samples = [
+      {
+        message1: '야 나 사실',
+        message2: '오늘 퇴사했다',
+        target: '왜?',
+        time: 2.5
+      },
+      {
+        message1: '나 방금 카톡 봤는데',
+        message2: '너 로또 당첨됐대',
+        target: '뭔데?',
+        time: 1.8
+      },
+      {
+        message1: '아 맞다 너한테',
+        message2: '빌려간 5만원 오늘 보낼게',
+        target: '응?',
+        time: 1.6
+      }
+    ];
+
+    let game = null;
+    let typingIndicator = null;
+    let timerInterval = null;
+    let timeoutHandle = null;
+
+    function formatSeconds(value) {
+      return `${value.toFixed(1)}초`;
+    }
+
+    function nowTimeString() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function scrollChatToBottom() {
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function createMessageRow(side, text) {
+      const row = document.createElement('div');
+      row.className = `message-row ${side}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = text;
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = nowTimeString();
+
+      if (side === 'theirs') {
+        row.appendChild(bubble);
+        row.appendChild(meta);
+      } else if (side === 'mine') {
+        row.appendChild(meta);
+        row.appendChild(bubble);
+      } else {
+        row.appendChild(bubble);
+      }
+
+      chatEl.appendChild(row);
+      scrollChatToBottom();
+    }
+
+    function createSystemMessage(text) {
+      createMessageRow('system', text);
+    }
+
+    function addTypingIndicator() {
+      removeTypingIndicator();
+      const row = document.createElement('div');
+      row.className = 'message-row theirs';
+      row.id = 'typingIndicator';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = `
+        <div class="typing">
+          <span></span><span></span><span></span>
+        </div>
+      `;
+
+      row.appendChild(bubble);
+      chatEl.appendChild(row);
+      typingIndicator = row;
+      scrollChatToBottom();
+    }
+
+    function removeTypingIndicator() {
+      if (typingIndicator) {
+        typingIndicator.remove();
+        typingIndicator = null;
+      }
+    }
+
+    function resetChat() {
+      chatEl.innerHTML = '<div class="day-label">오늘</div>';
+      endButtons.classList.remove('show');
+      resultText.textContent = '시작 전';
+      phaseLabel.textContent = '설정 후 시작하세요';
+      statusText.textContent = '대기 중';
+      timerText.textContent = '0.0초';
+      timerFill.style.transform = 'scaleX(1)';
+      answerInput.value = '';
+      answerInput.disabled = true;
+      sendBtn.disabled = true;
+      removeTypingIndicator();
+    }
+    function updateMission() {
+      missionText.textContent = targetMessageEl.value.trim() || '(비어 있음)';
+    }
+
+    function validateSetup() {
+      const message1 = message1El.value.trim();
+      const message2 = message2El.value.trim();
+      const target = targetMessageEl.value.trim();
+      const timeLimit = Number(timeLimitEl.value);
+
+      if (!message1 || !message2 || !target) {
+        createSystemMessage('모든 문장이 설정되어 있어야 합니다.');
+        return null;
+      }
+
+      if (!Number.isFinite(timeLimit) || timeLimit < 0.5) {
+        createSystemMessage('제한 시간은 0.5초 이상이어야 합니다.');
+        return null;
+      }
+
+      return { message1, message2, target, timeLimit };
+    }
+
+    function setInputEnabled(enabled) {
+      answerInput.disabled = !enabled;
+      sendBtn.disabled = !enabled;
+      if (enabled) {
+        answerInput.focus();
+      }
+    }
+
+    function clearRunningTimers() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (timeoutHandle) {
+        clearTimeout(timeoutHandle);
+        timeoutHandle = null;
+      }
+    }
+
+    function finishRound(success) {
+      clearRunningTimers();
+      setInputEnabled(false);
+      removeTypingIndicator();
+      endButtons.classList.add('show');
+
+      if (success) {
+        resultText.textContent = '완료';
+        phaseLabel.textContent = '끼어들기 성공';
+        statusText.textContent = '완료';
+        createSystemMessage('성공!');
+      } else {
+        resultText.textContent = '완료';
+        phaseLabel.textContent = '타이밍 실패';
+        statusText.textContent = '완료';
+        createSystemMessage('실패!');
+      }
+
+      timerText.textContent = '0.0초';
+      timerFill.style.transform = 'scaleX(0)';
+      game.playing = false;
+    }
+
+    function postSecondMessageAndFinish(success) {
+      createMessageRow('theirs', game.message2);
+      finishRound(success);
+    }
+
+    function startCountdown() {
+      game.windowStart = performance.now();
+      game.playing = true;
+      game.windowOpen = true;
+      phaseLabel.textContent = '상대방이 다음 메시지를 치는 중';
+      statusText.textContent = '끼어들기 가능';
+      resultText.textContent = '진행 중';
+      setInputEnabled(true);
+      addTypingIndicator();
+
+      timerText.textContent = formatSeconds(game.timeLimit);
+      timerFill.style.transform = 'scaleX(1)';
+
+      timerInterval = setInterval(() => {
+        const elapsed = (performance.now() - game.windowStart) / 1000;
+        const remaining = Math.max(0, game.timeLimit - elapsed);
+        const ratio = Math.max(0, remaining / game.timeLimit);
+        timerText.textContent = formatSeconds(remaining);
+        timerFill.style.transform = `scaleX(${ratio})`;
+      }, 50);
+
+      timeoutHandle = setTimeout(() => {
+        if (!game.playing || !game.windowOpen) return;
+        game.windowOpen = false;
+        answerInput.blur();
+        postSecondMessageAndFinish(false);
+      }, game.timeLimit * 1000);
+    }
+
+    function runGame() {
+      clearRunningTimers();
+      resetChat();
+      updateMission();
+      
+      const setup = validateSetup();
+      if (!setup) return;
+
+      game = {
+        ...setup,
+        playing: false,
+        windowOpen: false,
+        windowStart: 0
+      };
+
+      missionText.textContent = game.target;
+      resultText.textContent = '준비 중';
+      phaseLabel.textContent = '대화 시작';
+      statusText.textContent = '연출 중';
+
+      setTimeout(() => {
+        createMessageRow('theirs', game.message1);
+        phaseLabel.textContent = '첫 메시지 도착';
+      }, 300);
+
+      setTimeout(() => {
+        startCountdown();
+      }, 900);
+    }
+
+    function submitAnswer() {
+      if (!game || !game.playing || !game.windowOpen) return;
+
+      const typed = answerInput.value.trim();
+      const target = game.target.trim();
+
+      if (!typed) {
+        createSystemMessage('빈 메시지는 보낼 수 없습니다.');
+        answerInput.classList.remove('shake');
+        void answerInput.offsetWidth;
+        answerInput.classList.add('shake');
+        return;
+      }
+
+      if (typed !== target) {
+        createSystemMessage('다른 문장을 입력하였습니다.');
+        answerInput.classList.remove('shake');
+        void answerInput.offsetWidth;
+        answerInput.classList.add('shake');
+        answerInput.focus();
+        return;
+      }
+
+      game.windowOpen = false;
+      clearRunningTimers();
+      removeTypingIndicator();
+      createMessageRow('mine', typed);
+      setInputEnabled(false);
+      statusText.textContent = '끼어들기 성공';
+      phaseLabel.textContent = '내 메시지 전송 완료';
+      setTimeout(() => {
+        postSecondMessageAndFinish(true);
+      }, 650);
+    }
+
+    fillSampleBtn.addEventListener('click', () => {
+      const sample = samples[Math.floor(Math.random() * samples.length)];
+      message1El.value = sample.message1;
+      message2El.value = sample.message2;
+      targetMessageEl.value = sample.target;
+      timeLimitEl.value = sample.time;
+      updateMission();
+      createSystemMessage('샘플 문장 설정 완료');
+    });
+
+    startBtn.addEventListener('click', runGame);
+    sendBtn.addEventListener('click', submitAnswer);
+    retryBtn.addEventListener('click', runGame);
+    backBtn.addEventListener('click', () => {
+      clearRunningTimers();
+      resetChat();
+      updateMission();
+      createSystemMessage('재설정 후 다시 시작 가능');
+    });
+
+    answerInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        submitAnswer();
+      }
+    });
+
+    [message1El, message2El, targetMessageEl, timeLimitEl].forEach((element) => {
+      element.addEventListener('input', updateMission);
+    });
+
+    updateMission();
+    resetChat();
+  </script>
+</body>
+</html>
